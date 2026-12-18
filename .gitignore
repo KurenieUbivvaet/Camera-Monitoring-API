@@ -1,1 +1,9 @@
-*.json
+__pycache__/
+*.py[cod]
+.idea/
+.venv/
+venv/
+.pytest_cache/
+pytest-of-*/
+.env
+config/list_server.json

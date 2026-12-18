@@ -1,5 +1,8 @@
 import asyncio
 import json
+import os
+from hashlib import md5
+from pathlib import Path
 from typing import Dict
 
 import uvicorn
@@ -7,7 +10,6 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from hashlib import md5
 import macroscop
 import time
 import socket
@@ -18,9 +20,14 @@ app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
-# Загружаем конфигурацию серверов
-with open('./config/list_server.json', 'r', encoding='utf-8') as f:
-    SERVERS = json.load(f)
+# Загружаем конфигурацию серверов. Путь можно переопределить через CAMERA_CONFIG.
+CONFIG_PATH = Path(os.getenv("CAMERA_CONFIG", "config/list_server.json"))
+try:
+    with CONFIG_PATH.open("r", encoding="utf-8") as f:
+        SERVERS = json.load(f)
+except FileNotFoundError:
+    # Без конфигурации приложение запускается с пустым списком серверов.
+    SERVERS = []
 
 def get_local_ip():
     """Получаем локальный IP адрес"""
@@ -31,7 +38,7 @@ def get_local_ip():
         ip = s.getsockname()[0]
         s.close()
         return ip
-    except:
+    except OSError:
         return "127.0.0.1"
 
 def hash_password(password):
@@ -194,4 +201,4 @@ if __name__ == "__main__":
     print("Для остановки сервера нажмите Ctrl+C")
     print("=" * 50)
 
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("main:app", host="0.0.0.0", port=8000)
