@@ -16,6 +16,7 @@ def main_module(tmp_path, monkeypatch):
     config.write_text("[]", encoding="utf-8")
     monkeypatch.setenv("CAMERA_CONFIG", str(config))
     monkeypatch.chdir(APP_DIR)
+    monkeypatch.syspath_prepend(str(APP_DIR))
 
     sys.modules.pop("main", None)
     spec = importlib.util.spec_from_file_location("main", APP_DIR / "main.py")
